@@ -1,6 +1,6 @@
 use crate::action::Action;
 use crate::app::Screen;
-use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyModifiers};
+use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use std::time::Duration;
 
 pub fn poll_event(timeout: Duration) -> std::io::Result<Option<Event>> {
@@ -12,6 +12,11 @@ pub fn poll_event(timeout: Duration) -> std::io::Result<Option<Event>> {
 }
 
 pub fn key_to_action(key: KeyEvent, screen: &Screen, command_mode: bool) -> Action {
+    // Only handle Press events — ignore Release/Repeat to prevent double-toggle
+    if key.kind != KeyEventKind::Press {
+        return Action::None;
+    }
+
     if key.modifiers.contains(KeyModifiers::CONTROL) && key.code == KeyCode::Char('c') {
         return Action::Quit;
     }
